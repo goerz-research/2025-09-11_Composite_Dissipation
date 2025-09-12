@@ -6,17 +6,17 @@ using InteractiveUtils
 
 # ╔═╡ 4df2b6b2-8e4e-11f0-3732-a75c62505eb7
 begin
-	using LinearAlgebra: norm, kron, tr as trace
-	using Plots
-	using PlutoUI
-	TableOfContents()
+    using LinearAlgebra: norm, kron, tr as trace
+    using Plots
+    using PlutoUI
+    TableOfContents()
 end
 
 # ╔═╡ e24ce5f2-58ac-489e-9d24-02fdd66d0cd5
 using QuantumPropagators.Generators: liouvillian
 
 # ╔═╡ 28f7b3c0-be79-4d30-99b1-dd90f9f30b3f
-	using QuantumPropagators: propagate, Newton
+using QuantumPropagators: propagate, Newton
 
 # ╔═╡ 6d064572-5af2-463b-8091-fb3defd36ef4
 using SparseArrays: findnz
@@ -30,6 +30,8 @@ using LinearAlgebra
 # ╔═╡ 531a7b9d-60bc-416e-9260-5757a4cc093c
 md"""
 # Lindblad operators for composite systems
+
+Note: the code for this notebook is available at <https://github.com/goerz-research/2025-09-11_Composite_Dissipation>
 """
 
 # ╔═╡ a41f348d-7d13-4fd1-b7c7-abef440cf9b1
@@ -97,7 +99,7 @@ The Liouvillian can be constructed as a super-operator, via
 """
 
 # ╔═╡ 378380e4-7043-434d-8933-72b36e3a8981
-L = liouvillian(H, (A, ); convention=:TDSE)
+L = liouvillian(H, (A,); convention = :TDSE)
 
 # ╔═╡ 4c62e504-4ab5-4eec-a2bc-0967f7a7ae64
 md"""
@@ -110,7 +112,7 @@ to simulate the dynamics of a coherent superposition of |0⟩ and |1⟩ as an in
 """
 
 # ╔═╡ 69fdfe8d-0de8-4c61-ace2-b20f70af52de
-tlist = collect(range(0, 10; length=1001))
+tlist = collect(range(0, 10; length = 1001))
 
 # ╔═╡ ebad3a75-a9e9-4573-8d97-525ce8421fa1
 Ψ₀ = (ket0 + ket1) / √2
@@ -124,7 +126,7 @@ The result of the propgation is
 """
 
 # ╔═╡ 109055a1-edc4-4c83-8262-99cdcae5b1a5
-states = propagate(ρ₀, L, tlist; method=Newton, storage=true)
+states = propagate(ρ₀, L, tlist; method = Newton, storage = true)
 
 # ╔═╡ 6fdf587d-4555-445e-b392-5ddc99c34bb6
 md"""
@@ -133,20 +135,26 @@ which we can analyze in terms of the populations
 
 # ╔═╡ 0eaf2661-c7cd-4c3d-872e-00d4eaef74e0
 function pops(ρ)
-	if size(ρ) == (16, )
-		return Float64[abs(ρ[1]), abs(ρ[6]), abs(ρ[11]), abs(ρ[16])]
-	elseif size(ρ) == (4, )
-		return Float64[abs(ρ[1]), abs(ρ[4])]
-	else
-		error("Not implemented")
-	end
+    if size(ρ) == (16,)
+        return Float64[abs(ρ[1]), abs(ρ[6]), abs(ρ[11]), abs(ρ[16])]
+    elseif size(ρ) == (4,)
+        return Float64[abs(ρ[1]), abs(ρ[4])]
+    else
+        error("Not implemented")
+    end
 end
 
 # ╔═╡ e7b9b53a-b4e8-4701-ab4a-7a6b06cbbc9e
-pops(states[:,1] )
+pops(states[:, 1])
 
 # ╔═╡ 0a7a7970-d66d-41ca-8cb8-7180d288c9e6
-plot(tlist, hcat([pops(states[:,i]) for i in 1:length(tlist)]...)'; xlabel="time", ylabel="population", label=["|0⟩" "|1⟩"])
+plot(
+    tlist,
+    hcat([pops(states[:, i]) for i = 1:length(tlist)]...)';
+    xlabel = "time",
+    ylabel = "population",
+    label = ["|0⟩" "|1⟩"],
+)
 
 # ╔═╡ 89d0de66-b78a-4f0f-9134-84ca622f2ca3
 md"""
@@ -155,15 +163,21 @@ and the purity
 
 # ╔═╡ 629a5a46-0bea-4762-9c89-78c07cb43c72
 function purity(ρ_vec)
-	N² = length(ρ_vec)
-	@assert size(ρ_vec) == (N²,)
-	N = isqrt(N²)
-	ρ = reshape(ρ_vec, (N, N))
-	return abs(trace(ρ^2))
+    N² = length(ρ_vec)
+    @assert size(ρ_vec) == (N²,)
+    N = isqrt(N²)
+    ρ = reshape(ρ_vec, (N, N))
+    return abs(trace(ρ^2))
 end
 
 # ╔═╡ a286612a-2119-4860-9911-00eaa4ddebb9
-plot(tlist, [purity(states[:,i]) for i in 1:length(tlist)]; xlabel="time", ylabel="purity", label="")
+plot(
+    tlist,
+    [purity(states[:, i]) for i = 1:length(tlist)];
+    xlabel = "time",
+    ylabel = "purity",
+    label = "",
+)
 
 # ╔═╡ 72010ae9-8300-41bb-a10b-37927cd8e000
 md"""
@@ -171,10 +185,10 @@ Note that the purity starting from a mixed state should be ``1 - \frac{1}{2} \le
 """
 
 # ╔═╡ 5adbc0dd-f040-4d8f-b960-593edf3c1b3c
-purity(states[:,1])
+purity(states[:, 1])
 
 # ╔═╡ 6b05ff89-52e0-4af1-8460-052222ebe93e
-purity(states[:,end])
+purity(states[:, end])
 
 # ╔═╡ 9029c42e-462d-4bc6-9d9f-edc53fb28ded
 md"""
@@ -198,7 +212,7 @@ We have two candidates for the Lindbladian of the composite system. First,
 """
 
 # ╔═╡ 296fa066-fc76-4a1b-9d70-57c0fe080966
-L1 = liouvillian(H ⊗ 𝟙 + 𝟙 ⊗ H, (A ⊗ 𝟙,); convention=:TDSE)
+L1 = liouvillian(H ⊗ 𝟙 + 𝟙 ⊗ H, (A ⊗ 𝟙,); convention = :TDSE)
 
 # ╔═╡ f8d76484-05e6-4a72-98c8-3f33b06f4306
 md"""
@@ -208,7 +222,8 @@ Second,
 """
 
 # ╔═╡ 91c11d2b-a7f2-4a7d-b014-6b7c3ea292a6
-L2 = liouvillian(H ⊗ 𝟙 + 𝟙 ⊗ H, (A ⊗ (ket0 * ket0'), A ⊗ (ket1 * ket1')); convention=:TDSE)
+L2 =
+    liouvillian(H ⊗ 𝟙 + 𝟙 ⊗ H, (A ⊗ (ket0 * ket0'), A ⊗ (ket1 * ket1')); convention = :TDSE)
 
 # ╔═╡ c0342b62-302d-470c-9e96-128905bbe848
 md"""
@@ -238,7 +253,8 @@ INZ, JNZ, VNZ = findnz(diff)
 composite_labels = ["00", "01", "10", "11"]
 
 # ╔═╡ 20eb5f97-ca69-434d-80ec-5c99b8f153c1
-superop_labels = reshape(["|$(composite_labels[i])⟩⟨$(composite_labels[j])|" for i in 1:4, j in 1:4], :)
+superop_labels =
+    reshape(["|$(composite_labels[i])⟩⟨$(composite_labels[j])|" for i = 1:4, j = 1:4], :)
 
 # ╔═╡ 855b56e1-c95b-41e5-a933-57d6686a3c1e
 ["$(superop_labels[i]) ↔ $(superop_labels[j])" for (i, j) in zip(INZ, JNZ)]
@@ -370,18 +386,18 @@ Just to test our implementation of the partial trace a bit more for the general 
 
 # ╔═╡ a734c0b3-eef1-43a7-801c-81b5fdda1219
 _A = begin
-	Ψ_A = random_state_vector(2)
-	Ψ_A * Ψ_A'
+    Ψ_A = random_state_vector(2)
+    Ψ_A * Ψ_A'
 end
 
 # ╔═╡ f3d99a0a-2188-4cb1-81d9-9670ece84610
 _B = begin
-	Ψ_B = random_state_vector(3)
-	Ψ_B * Ψ_B'
+    Ψ_B = random_state_vector(3)
+    Ψ_B * Ψ_B'
 end
 
 # ╔═╡ 452f72e9-6817-45db-a514-23ddd0a4ebb2
-_C = _A ⊗  _B
+_C = _A ⊗ _B
 
 # ╔═╡ 28a8661d-e5f5-4ecd-82d2-bb4f64c36039
 norm(partial_trace(_C, (1, 2, 3)) - _B)
@@ -405,10 +421,16 @@ First, we look at the population dynamics of the combined system:
 """
 
 # ╔═╡ 0fabd75f-e9d1-46d5-8ba5-7e334101d1c2
-states_composite1 = propagate(ρ₀_composite, L1, tlist; method=Newton, storage=true);
+states_composite1 = propagate(ρ₀_composite, L1, tlist; method = Newton, storage = true);
 
 # ╔═╡ a3fd0098-e0a1-4e9e-859f-37f1064cce29
-plot(tlist, hcat([pops(states_composite1[:,i]) for i in 1:length(tlist)]...)'; xlabel="time", ylabel="population", label=["|00⟩" "|01⟩" "|10⟩" "|10⟩"])
+plot(
+    tlist,
+    hcat([pops(states_composite1[:, i]) for i = 1:length(tlist)]...)';
+    xlabel = "time",
+    ylabel = "population",
+    label = ["|00⟩" "|01⟩" "|10⟩" "|10⟩"],
+)
 
 # ╔═╡ 777eefbd-a782-4388-af28-987fa43ef205
 md"""
@@ -417,8 +439,30 @@ Then, the population dynamics of the sub-systems, with the other system traced o
 
 # ╔═╡ e210cf9e-a5d6-4d48-83e1-200008a1d9d3
 begin
-	plot(tlist, hcat([pops(partial_trace(states_composite1[:,i], (2, 2, 1))) for i in 1:length(tlist)]...)'; xlabel="time", ylabel="population", label=["|0⟩₁" "|1⟩₁"])
-	plot!(tlist, hcat([pops(partial_trace(states_composite1[:,i], (1, 2, 2))) for i in 1:length(tlist)]...)'; xlabel="time", ylabel="population", label=["|0⟩₂" "|1⟩₂"])
+    plot(
+        tlist,
+        hcat(
+            [
+                pops(partial_trace(states_composite1[:, i], (2, 2, 1))) for
+                i = 1:length(tlist)
+            ]...,
+        )';
+        xlabel = "time",
+        ylabel = "population",
+        label = ["|0⟩₁" "|1⟩₁"],
+    )
+    plot!(
+        tlist,
+        hcat(
+            [
+                pops(partial_trace(states_composite1[:, i], (1, 2, 2))) for
+                i = 1:length(tlist)
+            ]...,
+        )';
+        xlabel = "time",
+        ylabel = "population",
+        label = ["|0⟩₂" "|1⟩₂"],
+    )
 end
 
 # ╔═╡ 9e8682c2-0e3d-4515-bb1f-28a8d339402a
@@ -430,8 +474,20 @@ Lastly, we look at the purity in the sub-systems:
 
 # ╔═╡ 8a7d114b-eca7-47db-8191-8052ffc226b8
 begin
-	plot(tlist, [purity(partial_trace(states_composite1[:,i], (2, 2, 1))) for i in 1:length(tlist)]; xlabel="time", ylabel="purity", label="1")
-	plot!(tlist, [purity(partial_trace(states_composite1[:,i], (1, 2, 2))) for i in 1:length(tlist)]; xlabel="time", ylabel="purity", label="2")
+    plot(
+        tlist,
+        [purity(partial_trace(states_composite1[:, i], (2, 2, 1))) for i = 1:length(tlist)];
+        xlabel = "time",
+        ylabel = "purity",
+        label = "1",
+    )
+    plot!(
+        tlist,
+        [purity(partial_trace(states_composite1[:, i], (1, 2, 2))) for i = 1:length(tlist)];
+        xlabel = "time",
+        ylabel = "purity",
+        label = "2",
+    )
 end
 
 # ╔═╡ 3a19ed7c-0c11-4415-a397-e8c195d966c8
@@ -452,10 +508,16 @@ The population dynamics in the combined system looks unsuspicious:
 """
 
 # ╔═╡ b958e41a-493c-4566-aebb-161868f15bca
-states_composite2 = propagate(ρ₀_composite, L2, tlist; method=Newton, storage=true);
+states_composite2 = propagate(ρ₀_composite, L2, tlist; method = Newton, storage = true);
 
 # ╔═╡ b307c37f-2395-4806-a35f-a9118bb9adf9
-plot(tlist, hcat([pops(states_composite2[:,i]) for i in 1:length(tlist)]...)'; xlabel="time", ylabel="population", label=["|00⟩" "|01⟩" "|10⟩" "|10⟩"])
+plot(
+    tlist,
+    hcat([pops(states_composite2[:, i]) for i = 1:length(tlist)]...)';
+    xlabel = "time",
+    ylabel = "population",
+    label = ["|00⟩" "|01⟩" "|10⟩" "|10⟩"],
+)
 
 # ╔═╡ 95c10e78-c60b-4bd0-9558-1858f80e157d
 md"""
@@ -472,8 +534,30 @@ The population dynamics even for the sub-systems still looks correct:
 
 # ╔═╡ 3fca1322-b88c-4016-81d1-44a3a8013e32
 begin
-	plot(tlist, hcat([pops(partial_trace(states_composite2[:,i], (2, 2, 1))) for i in 1:length(tlist)]...)'; xlabel="time", ylabel="population", label=["|0⟩₁" "|1⟩₁"])
-	plot!(tlist, hcat([pops(partial_trace(states_composite2[:,i], (1, 2, 2))) for i in 1:length(tlist)]...)'; xlabel="time", ylabel="population", label=["|0⟩₂" "|1⟩₂"])
+    plot(
+        tlist,
+        hcat(
+            [
+                pops(partial_trace(states_composite2[:, i], (2, 2, 1))) for
+                i = 1:length(tlist)
+            ]...,
+        )';
+        xlabel = "time",
+        ylabel = "population",
+        label = ["|0⟩₁" "|1⟩₁"],
+    )
+    plot!(
+        tlist,
+        hcat(
+            [
+                pops(partial_trace(states_composite2[:, i], (1, 2, 2))) for
+                i = 1:length(tlist)
+            ]...,
+        )';
+        xlabel = "time",
+        ylabel = "population",
+        label = ["|0⟩₂" "|1⟩₂"],
+    )
 end
 
 # ╔═╡ a36ca5a6-f584-4bba-8e21-968bda4d5190
@@ -483,8 +567,20 @@ The difference comes in via the purity (the coherences) in the sub-systems:
 
 # ╔═╡ f3dc6aa3-7f04-4d43-a925-3a3ab8ce33de
 begin
-	plot(tlist, [purity(partial_trace(states_composite2[:,i], (2, 2, 1))) for i in 1:length(tlist)]; xlabel="time", ylabel="purity", label="1")
-	plot!(tlist, [purity(partial_trace(states_composite2[:,i], (1, 2, 2))) for i in 1:length(tlist)]; xlabel="time", ylabel="purity", label="2")
+    plot(
+        tlist,
+        [purity(partial_trace(states_composite2[:, i], (2, 2, 1))) for i = 1:length(tlist)];
+        xlabel = "time",
+        ylabel = "purity",
+        label = "1",
+    )
+    plot!(
+        tlist,
+        [purity(partial_trace(states_composite2[:, i], (1, 2, 2))) for i = 1:length(tlist)];
+        xlabel = "time",
+        ylabel = "purity",
+        label = "2",
+    )
 end
 
 # ╔═╡ 8e9523fc-2810-4370-b1cc-e159b588ea83
@@ -1938,22 +2034,22 @@ version = "1.9.2+0"
 # ╟─e944732c-ab82-4b09-b9e6-7fc8df1dbcba
 # ╟─337e927c-6c23-4afe-9a62-bf30f3a12c0a
 # ╠═0fabd75f-e9d1-46d5-8ba5-7e334101d1c2
-# ╠═a3fd0098-e0a1-4e9e-859f-37f1064cce29
+# ╟─a3fd0098-e0a1-4e9e-859f-37f1064cce29
 # ╟─777eefbd-a782-4388-af28-987fa43ef205
-# ╠═e210cf9e-a5d6-4d48-83e1-200008a1d9d3
+# ╟─e210cf9e-a5d6-4d48-83e1-200008a1d9d3
 # ╟─9e8682c2-0e3d-4515-bb1f-28a8d339402a
-# ╠═8a7d114b-eca7-47db-8191-8052ffc226b8
+# ╟─8a7d114b-eca7-47db-8191-8052ffc226b8
 # ╟─3a19ed7c-0c11-4415-a397-e8c195d966c8
 # ╟─208b3fda-4263-4f7d-b73d-25eedd1771aa
 # ╟─d45416d2-ba22-43d3-bc6a-6e7edf050be8
 # ╠═b958e41a-493c-4566-aebb-161868f15bca
-# ╠═b307c37f-2395-4806-a35f-a9118bb9adf9
+# ╟─b307c37f-2395-4806-a35f-a9118bb9adf9
 # ╟─95c10e78-c60b-4bd0-9558-1858f80e157d
 # ╠═29b3077f-fe4a-4ed9-910b-532af7b5684b
 # ╟─f5d72c44-185e-40f9-be10-50ca467ae8bf
-# ╠═3fca1322-b88c-4016-81d1-44a3a8013e32
-# ╠═a36ca5a6-f584-4bba-8e21-968bda4d5190
-# ╠═f3dc6aa3-7f04-4d43-a925-3a3ab8ce33de
+# ╟─3fca1322-b88c-4016-81d1-44a3a8013e32
+# ╟─a36ca5a6-f584-4bba-8e21-968bda4d5190
+# ╟─f3dc6aa3-7f04-4d43-a925-3a3ab8ce33de
 # ╟─8e9523fc-2810-4370-b1cc-e159b588ea83
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
